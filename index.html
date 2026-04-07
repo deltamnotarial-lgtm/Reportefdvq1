@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · Fuerza de Ventas · Corredor Norte Escobar · Q1 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a18;padding:2rem}
+h1{font-size:20px;font-weight:500;margin-bottom:4px}
+.subtitle{font-size:13px;color:#888;margin-bottom:1.75rem}
+.section-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#aaa;margin-bottom:.6rem}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+@media(max-width:640px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#fff;border-radius:10px;padding:.9rem 1rem;border:0.5px solid #e0dfd8}
+.kpi .val{font-size:24px;font-weight:500}
+.kpi .lbl{font-size:12px;color:#666;margin-top:2px}
+.kpi .sub{font-size:11px;color:#aaa;margin-top:1px}
+.m2-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1.5rem}
+@media(max-width:600px){.m2-row{grid-template-columns:1fr}}
+.m2-card{background:#fff;border-radius:10px;padding:1rem 1.1rem;border:0.5px solid #e0dfd8}
+.m2-card .yr{font-size:12px;font-weight:600;color:#888;margin-bottom:.4rem}
+.m2-card .total{font-size:28px;font-weight:500}
+.m2-card .unit{font-size:14px;color:#888;margin-left:3px}
+.m2-card .diff{font-size:12px;margin-top:5px}
+.m2-card .breakdown{font-size:12px;color:#888;margin-top:4px}
+.neg{color:#c0392b}.pos{color:#1a9e75}
+.card{background:#fff;border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:1.25rem;border:0.5px solid #e0dfd8}
+.card-title{font-size:14px;font-weight:500;margin-bottom:1rem}
+.grid-table{width:100%;border-collapse:collapse;font-size:13px}
+.grid-table th{text-align:left;padding:8px 10px;font-size:11px;font-weight:600;color:#888;border-bottom:1px solid #eee;white-space:nowrap;background:#fafaf8}
+.grid-table td{padding:9px 10px;border-bottom:0.5px solid #f0f0ec;vertical-align:middle}
+.grid-table tr:last-child td{border-bottom:none}
+.grid-table tr:hover td{background:#fafaf8}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-si{background:#d5f0e5;color:#0f6e56}
+.badge-no{background:#fbeae8;color:#993c1d}
+.badge-warn{background:#fff3cd;color:#856404}
+.immo-name{font-weight:500}
+.resp{font-size:12px;color:#888}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.filter-btn{background:#f5f5f3;border:0.5px solid #ddd;border-radius:8px;padding:5px 13px;font-size:12px;cursor:pointer;color:#555;transition:all .15s}
+.filter-btn:hover{background:#eee}
+.filter-btn.active{background:#1d9e75;border-color:#1d9e75;color:#fff}
+.score-bar{display:flex;gap:3px;align-items:center}
+.score-dot{width:8px;height:8px;border-radius:50%}
+.score-dot.filled{background:#1d9e75}
+.score-dot.warn{background:#f5a623}
+.score-dot.empty{background:#e0e0dc}
+.obs-cell{font-size:11px;color:#888;max-width:240px;line-height:1.4}
+.legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:#666;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+.header-bar{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid #e8e8e4}
+.logo-box{width:38px;height:38px;background:#1D9E75;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;flex-shrink:0}
+.alert-box{background:#fff8e1;border-left:3px solid #f5a623;border-radius:0 8px 8px 0;padding:.75rem 1rem;margin-bottom:1.25rem;font-size:13px;color:#7d5a00}
+.alert-box strong{font-weight:600}
+.footer{margin-top:2rem;font-size:11px;color:#bbb;text-align:center;padding-top:1rem;border-top:0.5px solid #eee}
+.funnel-wrap{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.funnel-row{display:flex;align-items:center;gap:10px}
+.funnel-label{font-size:12px;color:#666;width:160px;text-align:right;flex-shrink:0}
+.funnel-bar-wrap{flex:1;background:#f0f0ec;border-radius:4px;height:28px;overflow:hidden}
+.funnel-bar{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:10px;font-size:12px;font-weight:500;color:#fff}
+.funnel-count{font-size:12px;font-weight:500;color:#555;width:40px;flex-shrink:0}
+.funnel-pct{font-size:11px;color:#aaa;width:38px;flex-shrink:0}
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+@media(max-width:600px){.metrics-grid{grid-template-columns:repeat(2,1fr)}}
+.metric-mini{background:#f8f8f6;border-radius:8px;padding:.6rem .8rem;border:0.5px solid #e8e8e4}
+.metric-mini .mv{font-size:16px;font-weight:500;color:#1a1a18}
+.metric-mini .ml{font-size:11px;color:#888}
+.conversion-big{text-align:center;padding:1rem 0}
+.conv-num{font-size:52px;font-weight:300;color:#1d9e75}
+.conv-sub{font-size:13px;color:#888;margin-top:4px}
+.tabs{display:flex;gap:0;margin-bottom:1.25rem;border-bottom:1px solid #e8e8e4;overflow-x:auto}
+.tab{padding:9px 20px;font-size:13px;cursor:pointer;color:#888;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab:hover{color:#555}
+.tab.active{color:#1d9e75;border-bottom-color:#1d9e75;font-weight:500}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.warn-note{background:#fff8e1;border-left:3px solid #f5a623;border-radius:0 6px 6px 0;padding:.65rem 1rem;font-size:12px;color:#7d5a00;margin-top:10px}
+
+.period-btn{background:#f5f5f3;border:0.5px solid #ddd;border-radius:8px;padding:5px 14px;font-size:12px;cursor:pointer;color:#555;transition:all .15s}
+.period-btn:hover{background:#eee}
+.period-btn.active{background:#1D9E75;border-color:#1D9E75;color:#fff}
+</style>
+</head>
+<body>
+
+<div class="header-bar">
+  <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABdAGMDASIAAhEBAxEB/8QAHAABAAMBAQEBAQAAAAAAAAAAAAUGBwMEAgEI/8QAQhAAAQQAAwEIDggHAQAAAAAAAQACAwQFBhEhBxIVMUFygbETIjU2UVVhcXSTobLBwhYjQlKRo9HSFDIzNENic5L/xAAbAQABBQEBAAAAAAAAAAAAAAAEAAECAwUGB//EAC8RAAICAgACBwgCAwAAAAAAAAABAgMEEQUxEhMWIVFScSIyNEGRobHBBmGB0fD/2gAMAwEAAhEDEQA/AP4yXelTtXZHR1K8k72jUhjdSAuCt25d3Xtej/MFKK29A2Ze8eiViW9EHwDjXiu36spwDjXiu36srYEVvUo5rtHd5F9zH+Aca8V2/VlDgWMga8F2/VFbAiXUoXaO7yL7mK2KV2sNbFSxD/0jLetedbkdo0KicUy7hGIA9mqMZIf8kQ3jvZx9OqZ0+ATT/I4t6thr0MjRWTMWUruGtdYrE2qw2kgduweUfEexVtVNNczfoyK8iHTre0ERExcEREhBW7cu7r2vR/mCqKt25d3Xtej/ADBTh7yM/ivwdnoaIudieGvC6aeRscbf5nOOgC6KGzt3rXuYPeCJb0tnCUVqy2MH82kd+HsF8aVPWBfox3BiQBilTplCx5FR1zOp7OU+d/Y26CeGdm/gmjlZ95jg4exdFidS1ZqTCarPJDIPtMdotAyfmrhCRtHEN62yf6cg2CTyHwHrU42J9zMzO4Jbjxc4PpJfUtiomestMiY/FMPjDWjbPE3iH+wHWr2vxzQ5pa4AtI0II2FTlFSWjPw8ueJYpw/yvEw5FK5rwzgnGZa7RpC76yLmnk6No6FFIVrT0eg1Wxtgpx5MIiJiwK3bl3de16P8wVRVu3Lu69r0f5gpw95GfxX4Oz0NEUNnbvWvcwe8FI37tWjXM9udkMY5XHj8w5VU5Mxw4/ikWDR1yKM5LZHvOj3AAkaacW0BXya1o47Bx7ZTVyj7Me9v07ygorXj+TLlPfTYeTbhG3eafWNHm5ej8FVXAtcWuBBB0IPIhnFrmdzj5VWRHpVy2fi+o3uje17HFrmkFpB2g+FfKJgg2HLl/hPBa9s6b9zdJOcNh/VSKqe5g9xwWwwnY2wdOlrVbEXF7WzzrOqVOROEeSZTd1GqHUKtwDto5DGT5HDX4e1Z+tR3Q2g5XmJ5HsI/9BZcqLV7R1fAZuWJp/Jtfv8AYREVZtBSeX8YmwaWeaCJj5JI940u4m7QddOXiUYidPRCyuNsXCa2menEL1vELBnuTvmefCdg8gHEFIZJ76aPPPulQymck99NHnn3Snj7yKMqKjjTUVpdF/g1lQ2YcAw7FIXyzRbycNJEsex2zw+HpUyudj+3k5h6kU0nzPPqbZ1TUoPTMRRF7sEw2xiuIR1IAdp1e/TYxvKSg+Z6TOca4uUnpIvu5tXdDl4yuGnZ5nPHmGg6wVZ1xp14qlWKtC3SOJga0eQLsjIrS0ec5V3X3Ss8WVrdIlEeXCwnbLM1o9p+CzJXLdPvCS7Xw9jtRC3fv0+8eIfh1qmoex7kdlwSp14i38+8IiKs1giIkIKZyT300eefdKhlM5J76aPPPulPHmgbM+Hs9H+DWV8TNLoXtHGWkBfaIw84XcZ5huRb0rw69Yirx8rWHfO/Qe1XXB8LpYVW7BTi3oO1zjtc8+Ele5FGMFHkHZXEcjK7rH3eC5BeLGsRgwrD5Lk52NGjW67Xu5AF84zi1LCa5mtygEjtIxtc/wAwWYZixqzjVzss3aRM1EUQOxo+J8qjOfRL+G8MnlzUpLUPHx/pHhu2ZbluW1O7fSSuLnHzriiIY7pJRWkEREhwiIkIKTyvagpY9VtWZOxwxuJc7QnTtSOIbVGInT0yFtasg4Pk1o1X6XZe8YfkyftT6XZe8YfkyftWVIrOtkYnZ3G80vqv9GmWc7YLED2P+InPJvY9OvRQOKZ5vTAsowMqtP23du79B+BVRRRdkmE08FxKnvo79f8AtHWzYnszOmsSvlkdxuedSVyRFA1EklpBERIcIiJCP//Z" style="height:42px;width:auto" alt="Deltamorphosis"/>
+  <div>
+    <h1>Fuerza de Ventas · Corredor Norte</h1>
+    <div class="subtitle">Escobar · Q1 2026 (enero – marzo) · Deltamorphosis</div>
+  </div>
+</div>
+
+<div class="alert-box">
+  <strong>Atención:</strong> Los m² vendidos cayeron un 25% vs Q1 2025 (2.746 m² vs 3.674 m²). <strong>Solara lidera con 1.118 m²</strong>. Green Boero 621 m² · Boero Joven 428 m². Tasa de conversión global: <strong>9%</strong> (1.705 leads → 152 derivados).
+</div>
+
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+  <span style="font-size:11px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:.06em">Período:</span>
+  <button class="period-btn active" onclick="switchPeriod('q1',this)">Q1 2026 (Ene–Mar)</button>
+  <button class="period-btn" onclick="switchPeriod('enefeb',this)">Ene–Feb 2026</button>
+  <button class="period-btn" onclick="switchPeriod('marzo',this)">Marzo 2026</button>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('resumen',this)">Resumen</div>
+  <div class="tab" onclick="switchTab('conversion',this)">Flujo de conversión</div>
+  <div class="tab" onclick="switchTab('ia',this)">IA & Pauta</div>
+  <div class="tab" onclick="switchTab('inmobiliarias',this)">Inmobiliarias</div>
+</div>
+
+<!-- ============ RESUMEN ============ -->
+<div class="tab-content active" id="tab-resumen">
+  <div class="section-label">indicadores clave Q1 2026</div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="val">11</div><div class="lbl">Inmobiliarias activas</div></div>
+    <div class="kpi"><div class="val">9%</div><div class="lbl">Tasa de conversión</div><div class="sub">1.705 leads → 152 derivados</div></div>
+    <div class="kpi"><div class="val">9/11</div><div class="lbl">Con IA disponible</div><div class="sub">6 activas · 2 inactivas · 3 sin IA</div></div>
+    <div class="kpi"><div class="val">9/11</div><div class="lbl">Pautas activas</div><div class="sub">82% cobertura</div></div>
+  </div>
+
+  <div class="section-label">metros cuadrados vendidos · comparativa anual</div>
+  <div class="m2-row">
+    <div class="m2-card">
+      <div class="yr">Q1 2025 · ene–mar</div>
+      <div><span class="total">3.674</span><span class="unit">m²</span></div>
+      <div class="breakdown">Contactos 1.533 · Inmobiliarias 1.353 · Exclusivo 789</div>
+    </div>
+    <div class="m2-card">
+      <div class="yr">Q1 2026 · ene–mar</div>
+      <div><span class="total">2.746</span><span class="unit">m²</span></div>
+      <div class="diff neg">▼ 25.2% vs Q1 2025 &nbsp;(−928 m²)</div>
+      <div class="breakdown">Solara 1.118 · Green Boero 621 · Boero Joven 428 · Altos los Robles 219 · y más</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">m² por emprendimiento · Q1 2025 vs Q1 2026</div>
+    <div style="position:relative;width:100%;height:300px"><canvas id="m2chart"></canvas></div>
+    <div class="legend" id="m2leg"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ranking m² · Q1 2026</div>
+    <div style="position:relative;width:100%;height:310px"><canvas id="rankChart"></canvas></div>
+  </div>
+</div>
+
+<!-- ============ CONVERSIÓN ============ -->
+<div class="tab-content" id="tab-conversion">
+  <div class="card">
+    <div class="card-title">tasa de conversión global · Q1 2026</div>
+    <div class="conversion-big">
+      <div class="conv-num">9%</div>
+      <div class="conv-sub">1.705 leads totales → 152 derivados</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">flujo de conversión comercial</div>
+    <div class="funnel-wrap" id="funnel"></div>
+    <div style="margin-top:12px;font-size:11px;color:#aaa">* Cada etapa muestra los leads activos en ese estado del pipeline.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">contactos por emprendimiento · Q1 2026</div>
+    <div style="display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:center">
+      <div style="position:relative;height:220px"><canvas id="pieChart"></canvas></div>
+      <div id="pieLegend" style="font-size:13px;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">conversión por inmobiliaria · Q1 2026</div>
+    <table class="grid-table">
+      <thead><tr><th>Inmobiliaria</th><th>Conversión</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Keller O'Reilly</strong></td><td><strong style="color:#1d9e75">100%</strong></td><td style="font-size:11px;color:#888">Muestra puntual</td></tr>
+        <tr><td><strong>CMP</strong></td><td><strong style="color:#1d9e75">100%</strong></td><td style="font-size:11px;color:#888">Muestra puntual</td></tr>
+        <tr><td>Soldati</td><td>29.3%</td><td></td></tr>
+        <tr><td>Leiva</td><td>16.7%</td><td></td></tr>
+        <tr><td>Leonardi</td><td>11.5%</td><td></td></tr>
+        <tr><td>LeoDescotte</td><td>7.8%</td><td></td></tr>
+        <tr><td>Berraz</td><td>5.1%</td><td></td></tr>
+        <tr><td>Maidana</td><td>5.0%</td><td></td></tr>
+        <tr><td>Mieres</td><td>1.7%</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ IA & PAUTA ============ -->
+<div class="tab-content" id="tab-ia">
+  <div class="card">
+    <div class="card-title">adopción de herramientas · 11 inmobiliarias</div>
+    <div style="position:relative;width:100%;height:210px"><canvas id="adopChart"></canvas></div>
+    <div style="margin-top:12px;font-size:12px;color:#888;line-height:1.6">
+      <strong>Nota:</strong> Mieres y CMP <em>tienen</em> IA implementada pero no la utilizaron activamente este mes →
+      <span style="background:#fff3cd;color:#856404;padding:1px 7px;border-radius:4px;font-size:11px">Disponible · inactiva</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">estado IA por inmobiliaria</div>
+    <div style="overflow-x:auto">
+    <table class="grid-table">
+      <thead><tr><th>Inmobiliaria</th><th>Estado IA</th><th>Pauta</th><th>Observación</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Leonardi</strong></td><td><span class="badge badge-si">Activa</span></td><td><span class="badge badge-si">Sí</span></td><td class="obs-cell">Cumplen con todo.</td></tr>
+        <tr><td><strong>Berraz</strong></td><td><span class="badge badge-si">Activa</span></td><td><span class="badge badge-si">Sí</span></td><td class="obs-cell">63 leads, 6 derivados. OK desde feb 2026.</td></tr>
+        <tr><td><strong>Maidana</strong></td><td><span class="badge badge-si">Activa</span></td><td><span class="badge badge-si">Sí</span></td><td class="obs-cell">4 unidades Solara firmadas. Reforzar otros productos.</td></tr>
+        <tr><td><strong>Leiva</strong></td><td><span class="badge badge-si">Activa</span></td><td><span class="badge badge-si">Sí</span></td><td class="obs-cell">Pauta desconectada del celular agente. Aprendiendo.</td></tr>
+        <tr><td><strong>Soldati</strong></td><td><span class="badge badge-si">Activa</span></td><td><span class="badge badge-si">Sí</span></td><td class="obs-cell">Cambiaron agencia de pauta. 15 leads, 6 derivados.</td></tr>
+        <tr><td><strong>Keller O'Reilly</strong></td><td><span class="badge badge-si">Activa</span></td><td><span class="badge badge-no">No</span></td><td class="obs-cell">No manejan bien la pauta. Problema CRM interno.</td></tr>
+        <tr><td><strong>Mieres</strong></td><td><span class="badge badge-warn">Disponible · inactiva</span></td><td><span class="badge badge-si">Sí</span></td><td class="obs-cell">Tiene IA pero no la usó este mes.</td></tr>
+        <tr><td><strong>CMP</strong></td><td><span class="badge badge-warn">Disponible · inactiva</span></td><td><span class="badge badge-si">Sí</span></td><td class="obs-cell">Tiene IA pero no la usó. No contesta teléfono.</td></tr>
+        <tr><td><strong>Rodriguez Jurado</strong></td><td><span class="badge badge-no">Sin IA</span></td><td><span class="badge badge-si">Sí</span></td><td class="obs-cell">172 leads Palmers / 7 visitas. 236 leads Boero / 2 visitas.</td></tr>
+        <tr><td><strong>Mooswalder</strong></td><td><span class="badge badge-no">Sin IA</span></td><td><span class="badge badge-si">Sí</span></td><td class="obs-cell">Usa herramienta propia. Ver métricas detalladas abajo.</td></tr>
+        <tr><td><strong>Adán</strong></td><td><span class="badge badge-no">Sin IA</span></td><td><span class="badge badge-no">No</span></td><td class="obs-cell">Fuera de redes. Sin frecuencia. Caso crítico.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">métricas detalladas · inmobiliarias sin IA</div>
+
+    <div style="margin-bottom:1.25rem">
+      <div style="font-size:13px;font-weight:500;margin-bottom:2px">Rodriguez Jurado · Florencio</div>
+      <div style="font-size:11px;color:#888;margin-bottom:8px">Sin IA · Con pauta · Solo anuncios Meta</div>
+      <div class="metrics-grid">
+        <div class="metric-mini"><div class="mv">172</div><div class="ml">Leads Palmers</div></div>
+        <div class="metric-mini"><div class="mv">7</div><div class="ml">Visitas Palmers</div></div>
+        <div class="metric-mini"><div class="mv">4.1%</div><div class="ml">Conv. Palmers</div></div>
+        <div class="metric-mini"><div class="mv">236</div><div class="ml">Leads Boero</div></div>
+        <div class="metric-mini"><div class="mv">2</div><div class="ml">Visitas Boero</div></div>
+        <div class="metric-mini"><div class="mv">0.8%</div><div class="ml">Conv. Boero</div></div>
+      </div>
+    </div>
+
+    <div style="border-top:0.5px solid #eee;padding-top:1.1rem">
+      <div style="font-size:13px;font-weight:500;margin-bottom:2px">Mooswalder · Estefi</div>
+      <div style="font-size:11px;color:#888;margin-bottom:12px">Sin IA (usa herramienta propia) · Datos solo febrero 2026</div>
+
+      <div style="font-size:12px;font-weight:500;color:#555;margin-bottom:6px">Boero Joven — Campaña 1</div>
+      <div class="metrics-grid">
+        <div class="metric-mini"><div class="mv">10</div><div class="ml">Mensajes recibidos</div></div>
+        <div class="metric-mini"><div class="mv">$60.214</div><div class="ml">Importe gastado</div></div>
+        <div class="metric-mini"><div class="mv">15.787</div><div class="ml">Impresiones</div></div>
+        <div class="metric-mini"><div class="mv">8.327</div><div class="ml">Alcance</div></div>
+        <div class="metric-mini"><div class="mv">$6.021</div><div class="ml">Costo por mensaje</div></div>
+        <div class="metric-mini"><div class="mv">52.7%</div><div class="ml">Alcance / Impr.</div></div>
+      </div>
+
+      <div style="font-size:12px;font-weight:500;color:#555;margin:14px 0 6px;display:flex;align-items:center;gap:8px">
+        Boero Joven — Campaña 2
+        <span style="background:#d5f0e5;color:#0f6e56;font-size:10px;padding:1px 7px;border-radius:4px">más eficiente</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-mini"><div class="mv">27</div><div class="ml">Mensajes recibidos</div></div>
+        <div class="metric-mini"><div class="mv">$103.478</div><div class="ml">Importe gastado</div></div>
+        <div class="metric-mini"><div class="mv">28.836</div><div class="ml">Impresiones</div></div>
+        <div class="metric-mini"><div class="mv">14.123</div><div class="ml">Alcance</div></div>
+        <div class="metric-mini"><div class="mv">$3.833</div><div class="ml">Costo por mensaje</div></div>
+        <div class="metric-mini"><div class="mv">49.0%</div><div class="ml">Alcance / Impr.</div></div>
+      </div>
+
+      <div style="font-size:12px;font-weight:500;color:#555;margin:14px 0 6px;display:flex;align-items:center;gap:8px">
+        Green Palmers — Campaña 1
+        <span style="background:#fbeae8;color:#993c1d;font-size:10px;padding:1px 7px;border-radius:4px">subinvertida</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-mini"><div class="mv">$2.210</div><div class="ml">Importe gastado</div></div>
+        <div class="metric-mini"><div class="mv">342</div><div class="ml">Impresiones</div></div>
+        <div class="metric-mini"><div class="mv">273</div><div class="ml">Alcance</div></div>
+        <div class="metric-mini"><div class="mv">79.8%</div><div class="ml">Alcance / Impr.</div></div>
+        <div class="metric-mini"><div class="mv">—</div><div class="ml">Resultados directos</div></div>
+        <div class="metric-mini"><div class="mv">—</div><div class="ml">Costo por resultado</div></div>
+      </div>
+
+      <div style="font-size:12px;font-weight:500;color:#555;margin:14px 0 6px">Green Palmers — Campaña 2</div>
+      <div class="metrics-grid">
+        <div class="metric-mini"><div class="mv">4</div><div class="ml">Resultados</div></div>
+        <div class="metric-mini"><div class="mv">$5.816</div><div class="ml">Importe gastado</div></div>
+        <div class="metric-mini"><div class="mv">666</div><div class="ml">Impresiones</div></div>
+        <div class="metric-mini"><div class="mv">480</div><div class="ml">Alcance</div></div>
+        <div class="metric-mini"><div class="mv">$1.454</div><div class="ml">Costo por resultado</div></div>
+        <div class="metric-mini"><div class="mv">72.1%</div><div class="ml">Alcance / Impr.</div></div>
+      </div>
+
+      <div class="warn-note">
+        Campaña 2 de Boero Joven es más eficiente ($3.833 vs $6.021 por mensaje). Palmers está subinvertida — volumen de impresiones muy bajo. Sin IA, la calificación de leads es manual y la conversión a visita es baja (Boero: 0.8%).
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ INMOBILIARIAS ============ -->
+<div class="tab-content" id="tab-inmobiliarias">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem">
+      <div class="card-title" style="margin:0">detalle por inmobiliaria</div>
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterTable('all',this)" data-filter='all'>Todas</button>
+        <button class="filter-btn" onclick="filterTable('ia_activa',this)" data-filter='ia_activa'>IA activa</button>
+        <button class="filter-btn" onclick="filterTable('ia_no',this)" data-filter='ia_no'>Sin IA</button>
+        <button class="filter-btn" onclick="filterTable('completas',this)" data-filter='completas'>Score 4/4</button>
+        <button class="filter-btn" onclick="filterTable('criticas',this)" data-filter='criticas'>Críticas</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="grid-table" id="immoTable">
+      <thead><tr><th>Inmobiliaria</th><th>Resp.</th><th>IA</th><th>Pauta</th><th>Inst.</th><th>Prod.</th><th>Score</th><th>Redes</th><th>Observaciones</th></tr></thead>
+      <tbody id="immoBody"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Dashboard Deltamorphosis · Q1 2026 · Corredor Norte Escobar · v4</div>
+
+<script>
+const immos=[
+  {name:'Leonardi',resp:'Mara',ia:'activa',pauta:1,inst:1,prod:1,redes:'@leonardipropiedades',
+   obs:'Cumplen con todo. Muchos contactos, pocos derivados.',
+   obs_enefeb:'Primer intercambio del año. Colaboran pese a cambios desfavorables.',
+   obs_marzo:'Cumplen con todo. Muchos contactos, pocos derivados.'},
+  {name:'Berraz',resp:'Lucía',ia:'activa',pauta:1,inst:1,prod:1,redes:'@berraz.negociosinmobiliarios',
+   obs:'63 leads, 6 derivados. OK desde feb 2026.',
+   obs_enefeb:'Primer encuentro/capacitación. Dificultades internas resueltas. OK desde feb 2026.',
+   obs_marzo:'Cumplen con todo. 63 leads, 6 derivados.'},
+  {name:'Maidana',resp:'Martín',ia:'activa',pauta:1,inst:1,prod:1,redes:'@maidanapropiedades',
+   obs:'4 unidades Solara firmadas. Reforzar otros productos.',
+   obs_enefeb:'Se propusieron vender Solara. 4 unidades firmadas. Capacitación semana 16/3.',
+   obs_marzo:'Problemas con tarjeta y banco en Meta. Reforzar productos.'},
+  {name:'Leiva',resp:'Valentina',ia:'activa',pauta:1,inst:1,prod:1,redes:'@leivapropiedades_',
+   obs:'Pauta desconectada del celular del agente. Aprendiendo.',
+   obs_enefeb:'Primera capacitación OK. Seguimiento personalizado de redes. No saben pautar bien.',
+   obs_marzo:'Pauta desconectada del celular del agente. 7 conv. por privado. Reconectando.'},
+  {name:'Soldati',resp:'Sol/Silvina',ia:'activa',pauta:1,inst:0,prod:0,redes:'@soldati_nordelta',
+   obs:'Cambiaron agencia de pauta. 15 leads, 6 derivados.',
+   obs_enefeb:'Reuniones para implementar. Pendiente 2da capacitación de productos.',
+   obs_marzo:'Cambiaron agencia de pauta. 15 leads, 6 derivados. Solo Green Boero.'},
+  {name:"Keller O'Reilly",resp:'Miguel',ia:'activa',pauta:0,inst:1,prod:0,redes:'@oreillyinmobiliaria',
+   obs:'No manejan bien la pauta. Problema CRM interno.',
+   obs_enefeb:'Coordinando reunión 9/3. Capacitación de productos en 2025.',
+   obs_marzo:'No manejan bien la pauta. Problema CRM. Trabaja Green Boero, Altos los Robles, Palmers.'},
+  {name:'Mieres',resp:'Iván',ia:'disponible',pauta:1,inst:0,prod:1,redes:'@mierespropiedades',
+   obs:'Tiene IA pero no la usó este mes.',
+   obs_enefeb:'Primera reunión/capacitación semana 16/3. Estuvieron de vacaciones.',
+   obs_marzo:'IA disponible pero no activa. No cumplen institucional.'},
+  {name:'CMP',resp:'Cinthia',ia:'disponible',pauta:1,inst:0,prod:0,redes:'@cmppropiedades',
+   obs:'Tiene IA pero no la usó. No contesta teléfono.',
+   obs_enefeb:'Cambios internos. Reunión 9/3 para capacitar y analizar nuevas herramientas.',
+   obs_marzo:'No usa IA. No cumplen institucional ni producto. No contesta.'},
+  {name:'Rodriguez Jurado',resp:'Florencio',ia:'no',pauta:1,inst:0,prod:1,redes:'@rodriguezjuradoprop',
+   obs:'172 leads Palmers / 7 visitas. 236 leads Boero / 2 visitas.',
+   obs_enefeb:'Primer intercambio informal. No aceptaron IA. No cumple institucional.',
+   obs_marzo:'172 leads Palmers/7 visitas. 236 leads Boero/2 visitas. Solo anuncios Meta.'},
+  {name:'Mooswalder',resp:'Estefi',ia:'no',pauta:1,inst:0,prod:1,redes:'@cristinanmoooswalder',
+   obs:'Sin IA (herramienta propia). Ver pestaña IA & Pauta.',
+   obs_enefeb:'No aceptaron IA, tienen herramienta propia. Estuvieron de vacaciones.',
+   obs_marzo:'Rechazó IA. Christian no contesta. Métricas Boero Joven y Palmers (ver IA & Pauta).'},
+  {name:'Adán',resp:'Agustín',ia:'no',pauta:0,inst:0,prod:0,redes:'@adanpropiedades',
+   obs:'Fuera de redes. Sin frecuencia. Caso crítico.',
+   obs_enefeb:'Se dedica a otras cosas. No trabaja con RUSSI. Analizar alianza.',
+   obs_marzo:'Fuera de redes. Sin frecuencia. Caso crítico.'},
+];
+let currentPeriod = 'q1';
+
+const m2Labels=['Solara', 'Green Boero', 'Boero Joven', 'Altos los Robles', 'Green Palmers', 'Magnolia I', 'Boero Office', 'El Aterrizaje', 'Green Style II', 'Green Style I', 'Green Merlo', 'Los Fresnos'];
+const d2025=[0, 995.94, 0, 575.16, 1288.81, 296.86, 19.95, 25, 289.65, 6.25, 89.95, 87.25];
+const d2026=[1117.594, 620.88, 428.06, 219.29, 148.335, 124.14, 62.94, 25, 0, 0, 0, 0];
+
+new Chart(document.getElementById('m2chart'),{type:'bar',data:{labels:m2Labels,datasets:[
+  {label:'Q1 2025',data:d2025,backgroundColor:'#5DCAA5',borderRadius:3},
+  {label:'Q1 2026',data:d2026,backgroundColor:'#0F6E56',borderRadius:3}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw.toFixed(0)} m²`}}},scales:{x:{ticks:{font:{size:10},autoSkip:false,maxRotation:38},grid:{display:false}},y:{ticks:{callback:v=>v+'m²',font:{size:11}},grid:{color:'rgba(0,0,0,.06)'}}}}});
+const leg=document.getElementById('m2leg');
+[{c:'#5DCAA5',l:'Q1 2025'},{c:'#0F6E56',l:'Q1 2026'}].forEach(({c,l})=>{const s=document.createElement('span');s.innerHTML=`<span class="legend-dot" style="background:${c}"></span>${l}`;leg.appendChild(s);});
+
+const rankPairs=[...m2Labels.map((l,i)=>({l,v:d2026[i]}))].sort((a,b)=>b.v-a.v);
+const rankChart = new Chart(document.getElementById('rankChart'),{type:'bar',data:{labels:rankPairs.map(p=>p.l),datasets:[{label:'m²',data:rankPairs.map(p=>p.v),backgroundColor:rankPairs.map(p=>p.v>500?'#0F6E56':p.v>150?'#1D9E75':'#9FE1CB'),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw.toFixed(0)} m²`}}},scales:{x:{ticks:{callback:v=>v+'m²',font:{size:11}},grid:{color:'rgba(0,0,0,.06)'}},y:{ticks:{font:{size:12}},grid:{display:false}}}}});
+
+new Chart(document.getElementById('adopChart'),{type:'bar',data:{labels:['IA activa','IA disponible\n(inactiva)','Sin IA','Pauta activa','Institucional','Producto'],datasets:[{data:[6,2,3,9,5,6],backgroundColor:['#1D9E75','#f5a623','#e05c4b','#1D9E75','#1D9E75','#1D9E75'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw}/11`}}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{max:11,ticks:{stepSize:1},grid:{color:'rgba(0,0,0,.06)'}}}}});
+
+const pie=[{l:'Solara',p:29.9,c:'#7B61D8'},{l:'Green Boero',p:22.9,c:'#1D9E75'},{l:'Green Palmers',p:17.3,c:'#E05C8A'},{l:'Altos los Robles',p:11.3,c:'#378ADD'},{l:'El Aterrizaje',p:9.4,c:'#5DCAA5'},{l:'Boero Joven',p:9.3,c:'#EF9F27'}];
+new Chart(document.getElementById('pieChart'),{type:'doughnut',data:{labels:pie.map(d=>d.l),datasets:[{data:pie.map(d=>d.p),backgroundColor:pie.map(d=>d.c),borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw}%`}}}}});
+const pieLeg=document.getElementById('pieLegend');
+pie.forEach(d=>{const div=document.createElement('div');div.style.cssText='display:flex;align-items:center;gap:8px';div.innerHTML=`<span style="width:11px;height:11px;border-radius:50%;background:${d.c};flex-shrink:0;display:inline-block"></span><span style="color:#555">${d.l} <strong>${d.p}%</strong></span>`;pieLeg.appendChild(div);});
+
+const funnelData=[{l:'Sin Categorización',t:1705,c:'#888'},{l:'Descubrimiento',t:1508,c:'#378ADD'},{l:'Calificando',t:934,c:'#EF9F27'},{l:'Seguimiento',t:628,c:'#7B61D8'},{l:'Derivado',t:152,c:'#1D9E75'}];
+const fDiv=document.getElementById('funnel');
+funnelData.forEach(f=>{
+  const pct=Math.round(f.t/1705*100);
+  const row=document.createElement('div');row.className='funnel-row';
+  row.innerHTML=`<div class="funnel-label">${f.l}</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:${pct}%;background:${f.c}">${pct>25?`<span>${f.t}</span>`:''}</div></div><div class="funnel-count">${pct<=25?f.t:''}</div><div class="funnel-pct">${pct}%</div>`;
+  fDiv.appendChild(row);
+});
+
+function iaBadge(v){if(v==='activa')return'<span class="badge badge-si">Activa</span>';if(v==='disponible')return'<span class="badge badge-warn">Disponible · inactiva</span>';return'<span class="badge badge-no">Sin IA</span>';}
+function b(v){return`<span class="badge ${v?'badge-si':'badge-no'}">${v?'✓':'✗'}</span>`;}
+function scoreBar(r){
+  const ia=r.ia==='activa'?1:0;const n=ia+r.pauta+r.inst+r.prod;
+  let h='<div class="score-bar">';
+  for(let i=0;i<4;i++){const cls=i<n?'filled':(r.ia==='disponible'&&i===0?'warn':'empty');h+=`<div class="score-dot ${cls}"></div>`;}
+  h+=`<span style="font-size:11px;color:#888;margin-left:5px">${n}/4</span></div>`;return h;
+}
+
+function renderTable(filter){
+  const body=document.getElementById('immoBody');body.innerHTML='';
+  immos.filter(r=>{
+    if(filter==='ia_activa')return r.ia==='activa';
+    if(filter==='ia_no')return r.ia==='no';
+    if(filter==='completas'){const n=(r.ia==='activa'?1:0)+r.pauta+r.inst+r.prod;return n===4;}
+    if(filter==='criticas'){const n=(r.ia==='activa'?1:0)+r.pauta+r.inst+r.prod;return n<=1;}
+    return true;
+  }).forEach(r=>{
+    const tr=document.createElement('tr');
+    const obsText = currentPeriod==='enefeb'?(r.obs_enefeb||r.obs):currentPeriod==='marzo'?(r.obs_marzo||r.obs):r.obs;
+    tr.innerHTML=`<td><div class="immo-name">${r.name}</div></td><td><div class="resp">${r.resp}</div></td><td>${iaBadge(r.ia)}</td><td>${b(r.pauta)}</td><td>${b(r.inst)}</td><td>${b(r.prod)}</td><td>${scoreBar(r)}</td><td style="font-size:11px;color:#888">${r.redes}</td><td><div class="obs-cell">${obsText}</div></td>`;
+    body.appendChild(tr);
+  });
+}
+function filterTable(f,btn){document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderTable(f);}
+renderTable('all');
+
+
+// Period-specific m2 data
+const m2ByPeriod = {
+  q1: {
+    labels: ['Solara','Green Boero','Boero Joven','Altos los Robles','Green Palmers','Magnolia I','Boero Office','El Aterrizaje'],
+    data2026: [1117.594, 620.88, 428.06, 219.29, 148.335, 124.14, 62.94, 25],
+    total: '2.746', diff: '▼ 25% vs Q1 2025 (−928 m²)'
+  },
+  enefeb: {
+    labels: ['Green Boero','Boero Joven','Solara','Altos los Robles','Green Palmers','Boero Office'],
+    data2026: [376, 229.55, 227.494, 101.32, 88.675, 19.95],
+    total: '1.043', diff: 'Ene–Feb 2026 únicamente'
+  },
+  marzo: {
+    labels: ['Solara','Green Boero','Boero Joven','Magnolia I','Altos los Robles','Green Palmers','Boero Office','El Aterrizaje'],
+    data2026: [890.1, 244.88, 198.51, 124.14, 117.97, 59.66, 42.99, 25],
+    total: '1.703', diff: 'Marzo 2026 únicamente'
+  }
+};
+
+const periodData = {
+  q1: {
+    ia_total: '9/11', ia_sub: '6 activas · 2 inactivas · 3 sin IA',
+    pauta: '9/11', pauta_sub: '82% cobertura',
+    inst: '5/11', prod: '6/11',
+    alert: 'Q1 2026 completo (ene–mar): Mieres y CMP tienen IA pero no la usaron. Rodríguez Jurado y Mooswalder sin IA. Adán: caso crítico, fuera de redes.'
+  },
+  enefeb: {
+    ia_total: '6/11', ia_sub: '6 usan IA · 5 no la usan',
+    pauta: '9/11', pauta_sub: '82% cobertura',
+    inst: '5/11', prod: '6/11',
+    alert: 'Ene–Feb 2026: Período de arranque. Mieres y CMP tienen IA disponible pero inactiva. Berraz OK desde febrero. Mooswalder rechazó IA.'
+  },
+  marzo: {
+    ia_total: '6/11', ia_sub: '6 activas · 2 inactivas · 3 sin IA',
+    pauta: '9/11', pauta_sub: '82% cobertura',
+    inst: '5/11', prod: '6/11',
+    alert: 'Marzo 2026: Keller O\u2019Reilly sin pauta pero con IA. CMP y Mieres con IA disponible sin activar. Maidana firmó 4 unidades Solara. Berraz: 63 leads / 6 derivados.'
+  }
+};
+
+function switchPeriod(id, btn) {
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentPeriod = id;
+  const d = periodData[id];
+  document.querySelector('.alert-box').innerHTML = '<strong>Período:</strong> ' + d.alert;
+  renderTable(document.querySelector('.filter-btn.active')?.dataset?.filter || 'all');
+  // Update ranking chart with period data
+  const pd = m2ByPeriod[id];
+  rankChart.data.labels = pd.labels;
+  rankChart.data.datasets[0].data = pd.data2026;
+  rankChart.data.datasets[0].backgroundColor = pd.data2026.map(v => v > 500 ? '#0F6E56' : v > 150 ? '#1D9E75' : '#9FE1CB');
+  rankChart.update();
+  // Update m2 total display
+  document.querySelector('.m2c:last-child .tot').innerHTML = pd.total + ' <span style="font-size:14px;color:#888">m²</span>';
+  document.querySelector('.m2c:last-child .diff').innerHTML = pd.diff;
+}
+
+function switchTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');document.getElementById('tab-'+id).classList.add('active');
+}
+</script>
+</body>
+</html>
